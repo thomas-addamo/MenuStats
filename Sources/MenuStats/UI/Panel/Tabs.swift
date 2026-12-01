@@ -548,6 +548,100 @@ struct SensorGrid: View {
 
 // MARK: - Battery
 
+/// The apps that used the most energy in the last 5, 12 or 24 hours, with the share of the battery each one took.
+struct AppEnergyHistoryCard: View {
+    @ObservedObject var log: AppEnergyLog
+    var count: Int
+    @AppStorage("appEnergyHours") private var hours = 5
+
+    var body: some View {
+        let summary = log.summary(hours: hours)
+        let onBattery = summary.minutesOnBattery > 0
+        let top = Array(summary.apps.filter { onBattery ? $0.battery > 0 : $0.energy > 0 }.prefix(count))
+        let total = summary.apps.reduce(0) { $0 + $1.battery }
+        Card(title: "Consumo nelle ultime ore", trailing: onBattery ? "\(AppEnergyFormat.percent(total)) di batteria" : nil) {
+            Picker("", selection: $hours) {
+                ForEach([5, 12, 24], id: \.self) { Text("\($0) ore").tag($0) }
+            }
+            .pickerStyle(.segmented).labelsHidden().controlSize(.small).frame(maxWidth: .infinity)
+            let maximum = max(top.map { onBattery ? $0.battery : $0.energy }.max() ?? 1, .ulpOfOne)
+            VStack(spacing: 2) {
+                if top.isEmpty {
+                    Text(summary.minutes == 0 ? "MenuStats raccoglie i consumi da adesso: torna tra qualche minuto."
+                                              : "Nessuna app ha consumato in modo rilevante.")
+                        .font(.system(size: 11)).foregroundStyle(.tertiary)
+                        .frame(maxWidth: .infinity, minHeight: 20, alignment: .leading)
+                }
+                ForEach(top) { app in
+                    HStack(spacing: 7) {
+                        Image(nsImage: IconCache.icon(for: app.iconPath)).resizable().frame(width: 16, height: 16)
+                        Text(app.name).lineLimit(1).truncationMode(.middle)
+                        Spacer(minLength: 6)
+                        if onBattery {
+                            Text(AppEnergyFormat.percent(app.battery)).monospacedDigit().fontWeight(.medium)
+                        }
+                        Text(AppEnergyFormat.energy(app.energy)).monospacedDigit().foregroundStyle(.secondary)
+                            .frame(minWidth: 52, alignment: .trailing)
+                    }
+                    .font(.system(size: 11.5))
+                    .padding(.horizontal, 5)
+                    .frame(height: 21)
+                    .background(alignment: .leading) {
+                        GeometryReader { geometry in
+                            RoundedRectangle(cornerRadius: 4).fill(Palette.color(3).opacity(0.12))
+                                .frame(width: geometry.size.width * CGFloat((onBattery ? app.battery : app.energy) / maximum))
+                        }
+                    }
+                }
+            }
+            Text(AppEnergyFormat.footnote(summary, hours: hours))
+                .font(.system(size: 10)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+enum AppEnergyFormat {
+    /// A share of a full battery: "4,2%", "<0,1%".
+    static func percent(_ fraction: Double) -> String {
+        let value = fraction * 100
+        if value > 0 && value < 0.1 { return "<0,1%" }
+        return String(format: value < 10 ? "%.1f%%" : "%.0f%%", value).replacingOccurrences(of: ".", with: ",")
+    }
+
+    /// Joules as watt-hours: "1,3 Wh", "45 mWh".
+    static func energy(_ joules: Double) -> String {
+        let wattHours = joules / 3600
+        if wattHours < 1 { return "\(max(Int((wattHours * 1000).rounded()), 1)) mWh" }
+        return String(format: wattHours < 10 ? "%.1f Wh" : "%.0f Wh", wattHours).replacingOccurrences(of: ".", with: ",")
+    }
+
+    static func footnote(_ summary: AppEnergyLog.Summary, hours: Int, now: Date = Date()) -> String {
+        var parts: [String] = []
+        if let since = summary.since, now.timeIntervalSince(since) < Double(hours * 3600 - 600) {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "it_IT")
+            formatter.dateFormat = Calendar.current.isDateInToday(since) ? "HH:mm" : "EEE HH:mm"
+            parts.append("Dati dalle \(formatter.string(from: since)), da quando MenuStats è aperto.")
+        }
+        if summary.minutes > 0 {
+            if summary.minutesOnBattery == 0 {
+                parts.append("Il Mac è rimasto all'alimentatore: la batteria non è stata usata, l'elenco mostra l'energia consumata.")
+            } else {
+                parts.append("La percentuale è la parte di una carica completa usata da ogni app senza alimentatore "
+                             + "(\(minutes(summary.minutesOnBattery)) in tutto); schermo e sistema non sono compresi.")
+            }
+        }
+        return parts.joined(separator: " ")
+    }
+
+    /// "45 min", "2 h", "2 h 5 min".
+    static func minutes(_ total: Int) -> String {
+        let hours = total / 60, minutes = total % 60
+        if hours == 0 { return "\(minutes) min" }
+        return minutes == 0 ? "\(hours) h" : "\(hours) h \(minutes) min"
+    }
+}
+
 struct BatteryTab: View {
     @ObservedObject var model: AppModel
     @ObservedObject private var settings = Settings.shared
@@ -585,6 +679,10 @@ struct BatteryTab: View {
                                     emptyText: "Nessuna app consuma in modo rilevante")
                     }
                     .hideable(.batteryApps)
+                }
+                if settings.shows(.batteryAppsHistory) {
+                    AppEnergyHistoryCard(log: model.appEnergy, count: settings.processCount)
+                        .hideable(.batteryAppsHistory)
                 }
                 if settings.shows(.batteryHealth) {
                 Card(title: "Salute") {

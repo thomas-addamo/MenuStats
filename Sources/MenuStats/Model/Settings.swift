@@ -148,7 +148,7 @@ enum PanelSection: String, CaseIterable, Identifiable, Codable {
     case diskVolumes, diskChart, diskProcesses
     case networkChart, networkConnection, networkPublic, networkApps
     case sensorsChart, sensorsFans, sensorsGrid
-    case batteryCharts, batteryApps, batteryHealth, batteryPower, batteryControls
+    case batteryCharts, batteryApps, batteryAppsHistory, batteryHealth, batteryPower, batteryControls
 
     var id: String { rawValue }
 
@@ -173,6 +173,7 @@ enum PanelSection: String, CaseIterable, Identifiable, Codable {
         case .sensorsGrid: "Elenco sensori"
         case .batteryCharts: "Grafici carica e potenza"
         case .batteryApps: "App che consumano di più"
+        case .batteryAppsHistory: "App che hanno consumato di più (5, 12, 24 ore)"
         case .batteryHealth: "Salute"
         case .batteryPower: "Alimentazione"
         case .batteryControls: "Controlli"
@@ -199,7 +200,7 @@ enum PanelSection: String, CaseIterable, Identifiable, Codable {
         case .diskVolumes, .diskChart, .diskProcesses: .disk
         case .networkChart, .networkConnection, .networkPublic, .networkApps: .network
         case .sensorsChart, .sensorsFans, .sensorsGrid: .sensors
-        case .batteryCharts, .batteryApps, .batteryHealth, .batteryPower, .batteryControls: .battery
+        case .batteryCharts, .batteryApps, .batteryAppsHistory, .batteryHealth, .batteryPower, .batteryControls: .battery
         }
     }
 

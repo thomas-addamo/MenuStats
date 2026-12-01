@@ -31,6 +31,8 @@ final class ProcessReader {
 
     private var previous: [pid_t: Counters] = [:]
     private var previousTime: Double?
+    /// Seconds between the last two samples (0 after the first): `power` × this is the energy in joules.
+    private(set) var lastElapsed: Double = 0
     private var identities: [pid_t: (name: String, path: String)] = [:]
     private let timebase: (numer: UInt64, denom: UInt64) = {
         var info = mach_timebase_info_data_t()
@@ -42,6 +44,7 @@ final class ProcessReader {
         let now = uptimeSeconds()
         let elapsed = previousTime.map { now - $0 } ?? 0
         defer { previousTime = now }
+        lastElapsed = elapsed
 
         var current: [pid_t: Counters] = [:]
         var result: [ProcessUsage] = []

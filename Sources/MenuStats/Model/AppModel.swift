@@ -36,6 +36,9 @@ final class AppModel: ObservableObject {
     let eventAlerts = EventAlerts()
     /// Accessories announced in the menu bar when they connect (AirPods, keyboards, mice…), with their battery.
     let deviceAlerts = DeviceAlerts()
+    let appEnergy = AppEnergyLog()
+    /// The battery's full energy in joules, kept when a sample comes without the battery's details.
+    private var batteryCapacity: Double?
     /// The Mac's city for the Weather module's automatic mode; idle unless that mode is on.
     let location = LocationProvider()
     /// Public IP and VPN for the Network tab; idle unless that tab is open.
@@ -137,6 +140,10 @@ final class AppModel: ObservableObject {
         alerts.evaluate(snapshot, settings: settings)
         if settings.calendarAlerts, calendar.access == .granted { eventAlerts.evaluate(calendar.upcoming, settings: settings) }
         awake.evaluate(snapshot)
+        if let battery = snapshot.battery, let mAh = battery.fullChargeCapacity, let volts = battery.voltage, mAh > 0, volts > 0 {
+            batteryCapacity = Double(mAh) * volts * 3.6 // mAh × V = mWh; 1 mWh = 3.6 J
+        }
+        appEnergy.tick(onBattery: snapshot.battery.map { !$0.onACPower } ?? false, batteryCapacity: batteryCapacity)
         self.snapshot = snapshot
         if snapshot.date.timeIntervalSince(lastSlowUpdate) >= 5 {
             lastSlowUpdate = snapshot.date

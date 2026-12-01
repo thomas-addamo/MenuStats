@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel = DashboardPanelController(model: model) { [weak self] in self?.settingsWindow.show() }
         panel.onShow = { [weak self] in self?.appearance.apply() }
         statusBar = StatusBarController(model: model, panel: panel) { [weak self] in self?.settingsWindow.show() }
+        panel.isOwnItem = { [weak self] point in self?.statusBar.containsItem(at: point) ?? false }
         updateItem = UpdateStatusItem(updater: model.updater) { [weak self] in self?.settingsWindow.show() }
         model.start()
         model.updater.start()

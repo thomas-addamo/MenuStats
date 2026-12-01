@@ -19,6 +19,9 @@ final class DashboardPanelController {
     var isVisible: Bool { panel.isVisible }
     /// Called each time the panel opens, e.g. to apply the chosen appearance.
     var onShow: () -> Void = {}
+    /// True for a screen point on MenuStats' own menu bar items: a click there is handled by the item (which may
+    /// switch the panel to another module), not as a click outside the panel.
+    var isOwnItem: (NSPoint) -> Bool = { _ in false }
     var window: NSWindow { panel }
 
     init(model: AppModel, openSettings: @escaping () -> Void) {
@@ -167,7 +170,8 @@ final class DashboardPanelController {
     private func installMonitors() {
         // Clicks in other apps (or the desktop) close the panel, like a menu.
         if let global = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { [weak self] _ in
-            self?.close(reason: "clic fuori dalla tendina")
+            guard let self, !isOwnItem(NSEvent.mouseLocation) else { return }
+            close(reason: "clic fuori dalla tendina")
         }) {
             monitors.append(global)
         }

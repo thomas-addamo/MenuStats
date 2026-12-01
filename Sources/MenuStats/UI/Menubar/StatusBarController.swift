@@ -697,19 +697,37 @@ final class StatusBarController: NSObject {
             return
         }
 
+        // Where the pointer really is. On macOS 26 and later the menu bar hands every click on a status item to the
+        // app at the button's center, so the event's own location can't tell the modules of the combined item
+        // apart. The event's location is kept only when the pointer is elsewhere (a click from VoiceOver).
+        var location = sender.convert(event.locationInWindow, from: nil)
+        if let window = sender.window {
+            let pointer = sender.convert(window.convertPoint(fromScreen: NSEvent.mouseLocation), from: nil)
+            if sender.bounds.insetBy(dx: -2, dy: -4).contains(pointer) { location = pointer }
+        }
         // The image is centered in the button; map the click to a segment.
-        let location = sender.convert(event.locationInWindow, from: nil)
         let offset = (sender.bounds.width - entry.imageWidth) / 2
         let x = location.x - offset
-        let range = entry.hitRanges.first { $0.1.contains(x) } ?? entry.hitRanges.min {
-            abs(($0.1.lowerBound + $0.1.upperBound) / 2 - x) < abs(($1.1.lowerBound + $1.1.upperBound) / 2 - x)
-        }
+        let range = Self.segment(at: x, in: entry.hitRanges)
+        debug("clic x=\(Int(x)) puntatore=\(NSEvent.mouseLocation) -> \(range?.0.rawValue ?? "nessuno")")
         guard let (module, segment) = range, let window = sender.window else { return }
 
         let midX = offset + (segment.lowerBound + segment.upperBound) / 2
         let pointInWindow = sender.convert(NSPoint(x: midX, y: sender.bounds.minY), to: nil)
         let anchor = window.convertPoint(toScreen: pointInWindow)
         panel.toggle(tab: module.tab, anchor: NSPoint(x: anchor.x, y: window.frame.minY))
+    }
+
+    /// The module under `x` (in the item's image), or the nearest one for a click in the padding around it.
+    static func segment(at x: CGFloat, in ranges: [(ModuleID, ClosedRange<CGFloat>)]) -> (ModuleID, ClosedRange<CGFloat>)? {
+        ranges.first { $0.1.contains(x) } ?? ranges.min {
+            abs(($0.1.lowerBound + $0.1.upperBound) / 2 - x) < abs(($1.1.lowerBound + $1.1.upperBound) / 2 - x)
+        }
+    }
+
+    /// True for a screen point on one of MenuStats' items.
+    func containsItem(at point: NSPoint) -> Bool {
+        entries.contains { $0.item.button?.window.map { NSMouseInRect(point, $0.frame, false) } ?? false }
     }
 
     /// Screen anchor under a module's segment (bottom-center), as a click there would compute.

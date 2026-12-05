@@ -13,6 +13,7 @@ meteo, data e un modulo per tenere il Mac sveglio. Compatto, preciso e leggero.
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white)
 ![Apple Silicon](https://img.shields.io/badge/Apple-Silicon-6250D6)
 ![Swift](https://img.shields.io/badge/Swift-5.10-F05138?logo=swift&logoColor=white)
+[![Licenza MIT](https://img.shields.io/badge/licenza-MIT-6B7389)](LICENSE)
 
 ### [⬇︎ Scarica MenuStats](https://github.com/thomas-addamo/MenuStats/releases/latest)
 
@@ -435,6 +436,11 @@ Grazie a chi ha già contribuito:
 - Sveglio non tiene acceso il Mac a coperchio chiuso. Con "finché l'IA lavora", uno strumento interrotto senza
   avviso (Esc) libera il Mac solo allo scadere del tempo di tolleranza. "Finché un'app è aperta" segue le app con
   finestra, non i processi di sistema.
+
+## 📄 Licenza
+
+MenuStats è distribuito con licenza [MIT](LICENSE): puoi usarlo, modificarlo e ridistribuirlo, mantenendo l'avviso di
+copyright.
 
 ---
 

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuStats — il tuo Mac, a colpo d'occhio</title>
+<meta name="description" content="Monitor di sistema per la barra dei menu di macOS: CPU, memoria, disco, rete, temperature, ventole, batteria, meteo, calendario e Sveglio. Gratis e open source.">
+<meta name="theme-color" content="#07090f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f7fc" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://menustats.thoadd.com/">
+<meta property="og:title" content="MenuStats — il tuo Mac, a colpo d'occhio">
+<meta property="og:description" content="CPU, memoria, temperature, batteria e molto altro nella barra dei menu del Mac. Compatto, preciso e leggero.">
+<meta property="og:image" content="https://menustats.thoadd.com/site/img/menubar-dark.png">
+<meta property="og:url" content="https://menustats.thoadd.com/">
+<link rel="icon" type="image/png" href="site/img/favicon.png">
+<link rel="apple-touch-icon" href="site/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site/style.css">
+<script>
+  document.documentElement.classList.add('js');
+  // Tema salvato prima del primo disegno, così la pagina non lampeggia.
+  try { var t = localStorage.getItem('ms-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="MenuStats, torna su">
+      <img src="site/img/favicon.png" width="28" height="28" alt=""><span>MenuStats</span>
+    </a>
+    <nav class="nav-links" aria-label="Sezioni">
+      <a href="#tendine">Moduli</a>
+      <a href="#funzioni">Funzioni</a>
+      <a href="#installa">Installazione</a>
+      <a href="https://github.com/thomas-addamo/MenuStats" rel="noopener">GitHub</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Cambia tema">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm js-download" href="https://github.com/thomas-addamo/MenuStats/releases/latest">Scarica</a>
+    </div>
+  </div>
+</header>
+
+<main id="contenuto">
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <a class="pill reveal" href="#novita" id="news-pill"><span class="dot"></span><span id="news-text">Novità nella versione più recente</span><span aria-hidden="true">→</span></a>
+    <h1 class="display reveal">Il tuo Mac,<br>a colpo d'occhio.</h1>
+    <p class="lead reveal">CPU, memoria, disco, rete, temperature, ventole, batteria, meteo e calendario nella barra dei menu. Compatto, preciso, leggero davvero.</p>
+    <div class="cta reveal">
+      <a class="btn btn-primary btn-lg js-download" href="https://github.com/thomas-addamo/MenuStats/releases/latest">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Scarica per Mac <span class="btn-meta js-version-meta"></span>
+      </a>
+      <a class="btn btn-lg" href="https://github.com/thomas-addamo/MenuStats" rel="noopener">Guarda su GitHub</a>
+    </div>
+    <ul class="badges reveal" aria-label="Requisiti">
+      <li><span class="dot"></span>macOS 13 o successivo</li>
+      <li><span class="dot"></span>Apple Silicon</li>
+      <li class="ok"><span class="dot"></span>Gratis e open source</li>
+      <li class="ok js-downloads-badge" hidden><span class="dot"></span><span class="js-downloads"></span></li>
+    </ul>
+  </div>
+
+  <!-- Barra dei menu viva -->
+  <div class="stage reveal" id="stage">
+    <div class="menubar" role="toolbar" aria-label="Anteprima della barra dei menu con MenuStats. Clicca un modulo per aprire la sua tendina.">
+      <div class="mb-left" aria-hidden="true"><span class="mb-dotmenu"></span><b>Finder</b><span>File</span><span>Modifica</span><span>Vista</span><span class="hide-sm">Vai</span><span class="hide-sm">Finestra</span></div>
+      <div class="mb-right">
+        <button class="mod" data-tab="cpu" aria-label="CPU">
+          <span class="spark" id="spark" aria-hidden="true"></span>
+          <span class="mv"><b>CPU</b><span id="v-cpu">17%</span></span>
+        </button>
+        <button class="mod" data-tab="memory" aria-label="Memoria">
+          <svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" class="ring-bg"/><circle cx="10" cy="10" r="7" class="ring-fg" id="ring"/></svg>
+          <span class="mv"><b>MEM</b><span id="v-mem">62%</span></span>
+        </button>
+        <button class="mod hide-sm" data-tab="disk" aria-label="Disco">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="9" rx="2.5"/><path d="M7 14h.01M10 14h7"/></svg>
+          <span class="mv"><b>LIBERO</b><span>104G</span></span>
+        </button>
+        <button class="mod hide-md" data-tab="sensors" aria-label="Temperature">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 10v6" class="therm" id="therm"/></svg>
+          <span class="mv"><b>CPU</b><span id="v-temp">48°</span></span>
+        </button>
+        <button class="mod hide-md" data-tab="sensors" aria-label="Ventole">
+          <svg class="ico fan" id="fan" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.6"/><path d="M12 10.4c0-3 .5-6 3-6 2 0 2.4 2.6.4 4.2l-3.4 1.8M13.6 12c3 0 6 .5 6 3 0 2-2.6 2.4-4.2.4L13.6 12M12 13.6c0 3-.5 6-3 6-2 0-2.4-2.6-.4-4.2l3.4-1.8M10.4 12c-3 0-6-.5-6-3 0-2 2.6-2.4 4.2-.4L10.4 12"/></svg>
+          <span class="mv"><b>FAN</b><span id="v-fan">OFF</span></span>
+        </button>
+        <button class="mod" data-tab="battery" aria-label="Batteria">
+          <svg class="batt" viewBox="0 0 30 16" aria-hidden="true"><rect x="1" y="1.5" width="25" height="13" rx="4"/><rect x="3.2" y="3.7" height="8.6" rx="2" class="batt-fill" id="batt"/><path d="M28 6v4"/></svg>
+          <span class="mv"><b>BAT</b><span id="v-bat">72%</span></span>
+        </button>
+        <button class="mod hide-sm" data-tab="weather" aria-label="Meteo">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+          <span class="big">11°</span>
+        </button>
+        <button class="mod" data-tab="date" aria-label="Data e ora"><span class="big" id="v-clock">—</span></button>
+        <button class="mod hide-sm" data-tab="awake" aria-label="Sveglio">
+          <svg class="ico cup" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path class="steam" d="M8 3.5c-1 1 1 2 0 3M12 3.5c-1 1 1 2 0 3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5a3 3 0 0 0-3 3V13a2 2 0 0 0 4 0V7.5a3 3 0 0 0-1-3zM16.5 4.5a3 3 0 0 1 3 3V13a2 2 0 0 1-4 0V7.5a3 3 0 0 1 1-3z"/></svg>
+      <span><b>AirPods Pro collegati</b><small>Sinistro 84% · Destro 81% · Custodia 62%</small></span>
+    </div>
+
+    <div class="drop" id="drop" hidden>
+      <picture>
+        <img id="drop-img" alt="" width="372" height="818">
+      </picture>
+      <p class="drop-cap" id="drop-cap"></p>
+    </div>
+    <p class="stage-hint">Clicca un modulo nella barra: si apre la sua tendina, come nell'app.</p>
+  </div>
+</section>
+
+<!-- TENDINE -->
+<section class="sec" id="tendine">
+  <div class="wrap">
+    <p class="eyebrow reveal">Moduli</p>
+    <h2 class="h2 reveal">Una tendina per ogni modulo.</h2>
+    <p class="lead sec-lead reveal">Grafici Live, 1 h, 24 h e 7 giorni, processi raggruppati per app, sensori, salute della batteria, volumi, meteo e impegni. Tutto a un clic dalla barra.</p>
+
+    <div class="explorer reveal">
+      <div class="tabs" role="tablist" aria-label="Moduli">
+        <button role="tab" data-tab="cpu" aria-selected="true">CPU</button>
+        <button role="tab" data-tab="memory">Memoria</button>
+        <button role="tab" data-tab="disk">Disco</button>
+        <button role="tab" data-tab="sensors">Sensori</button>
+        <button role="tab" data-tab="battery">Batteria</button>
+        <button role="tab" data-tab="weather">Meteo</button>
+        <button role="tab" data-tab="date">Data e ora</button>
+        <button role="tab" data-tab="awake">Sveglio</button>
+      </div>
+      <div class="explorer-body">
+        <div class="explorer-text" role="tabpanel" id="ex-panel">
+          <p class="label" id="ex-label">CPU</p>
+          <h3 class="h3" id="ex-title"></h3>
+          <p id="ex-desc"></p>
+          <ul class="checks" id="ex-points"></ul>
+        </div>
+        <div class="explorer-shot">
+          <div class="shot-frame"><img id="ex-img" alt="" width="372" height="818" loading="lazy"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FUNZIONI -->
+<section class="sec" id="funzioni">
+  <div class="wrap">
+    <p class="eyebrow reveal">Funzioni</p>
+    <h2 class="h2 reveal">Piccolo nella barra, grande nei dettagli.</h2>
+    <div class="grid">
+      <article class="tile reveal">
+        <canvas class="tile-chart" data-chart="cpu" aria-hidden="true"></canvas>
+        <p class="label">Barra dei menu</p>
+        <h3 class="h3">Tutto in una voce sola</h3>
+        <p>I moduli scelti stanno in un'unica voce compatta, con etichette piccole sopra i valori. Un clic su un modulo apre proprio la sua tendina.</p>
+      </article>
+      <article class="tile reveal">
+        <div class="tile-icons" aria-hidden="true">
+          <svg class="ico fan spin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><path d="M12 10.4c0-3 .5-6 3-6 2 0 2.4 2.6.4 4.2l-3.4 1.8M13.6 12c3 0 6 .5 6 3 0 2-2.6 2.4-4.2.4L13.6 12M12 13.6c0 3-.5 6-3 6-2 0-2.4-2.6-.4-4.2l3.4-1.8M10.4 12c-3 0-6-.5-6-3 0-2 2.6-2.4 4.2-.4L10.4 12"/></svg>
+          <svg class="ico flame" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.2-3.8 2.5-5 0 2 1 3 2 3 0-3.5-.5-5.5.5-8z"/></svg>
+          <svg class="ico warm" viewBox="0 0 24 24"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></svg>
+        </div>
+        <p class="label">Icone</p>
+        <h3 class="h3">Icone che reagiscono</h3>
+        <p>La ventola gira quando girano le ventole, compare una fiamma con la CPU sotto carico, il termometro sale e i colori passano da giallo ad arancione a rosso.</p>
+      </article>
+      <article class="tile reveal">
+        <div class="tile-value"><span class="mono">IA</span><span class="tile-sub">al lavoro</span></div>
+        <p class="label">Sveglio</p>
+        <h3 class="h3">Sveglio finché serve</h3>
+        <p>Per un tempo a scelta, finché un file si scarica, finché un'app è aperta o finché Claude Code e gli altri agenti stanno lavorando. Anche a coperchio chiuso.</p>
+      </article>
+      <article class="tile reveal">
+        <div class="tile-value"><span class="mono" data-count="5">5</span><span class="tile-sub">· 12 · 24 ore</span></div>
+        <p class="label">Batteria</p>
+        <h3 class="h3">Chi consuma la batteria</h3>
+        <p>Le app che hanno consumato di più nelle ultime 5, 12 o 24 ore, con la percentuale di batteria usata da ognuna. Più salute, cicli e limite di carica.</p>
+      </article>
+      <article class="tile reveal">
+        <div class="mini-toast" aria-hidden="true"><span class="mt-dot"></span>AirPods · 84% · custodia 62%</div>
+        <p class="label">Accessori</p>
+        <h3 class="h3">Avviso quando colleghi qualcosa</h3>
+        <p>Un avviso nella barra quando si collega un dispositivo, con la sua batteria. Vede tutti gli accessori, anche tastiere e mouse non Apple.</p>
+      </article>
+      <article class="tile reveal">
+        <div class="mini-cal" aria-hidden="true"><span class="mc-time">10:30</span><span>Riunione di progetto</span></div>
+        <p class="label">Calendario</p>
+        <h3 class="h3">Il prossimo impegno, in barra</h3>
+        <p>Avvisi animati poco prima che un impegno inizi, la data come icona calendario e il calendario che segue la Full immersion di macOS.</p>
+      </article>
+      <article class="tile reveal">
+        <div class="tile-value"><span class="mono">notch</span></div>
+        <p class="label">Sempre visibile</p>
+        <h3 class="h3">Anche col notch</h3>
+        <p>MenuStats resta accanto all'orologio: sono le altre icone a finire dietro la freccia di macOS. Se lo spazio manca, toglie le etichette un passo alla volta.</p>
+      </article>
+      <article class="tile reveal">
+        <div class="tile-value"><span class="mono" data-count="18">18</span><span class="tile-sub">valori verificati</span></div>
+        <p class="label">Precisione</p>
+        <h3 class="h3">Numeri di cui fidarti</h3>
+        <p><code>--verify</code> confronta 18 valori con gli strumenti di macOS. La temperatura CPU è la media dei sensori dei singoli core.</p>
+      </article>
+      <article class="tile reveal">
+        <div class="tile-value"><span class="mono">≈1%</span><span class="tile-sub">di un core</span></div>
+        <p class="label">Leggerezza</p>
+        <h3 class="h3">Leggero davvero</h3>
+        <p>Circa l'1% di un core a riposo. Legge spesso solo ciò che stai guardando, e si aggiorna da solo con un clic quando esce una nuova versione.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- WIDGET -->
+<section class="sec sec-widgets">
+  <div class="wrap">
+    <p class="eyebrow reveal">Widget</p>
+    <h2 class="h2 reveal">Sulla scrivania, anche con l'app chiusa.</h2>
+    <p class="lead sec-lead reveal">Memoria, disco, batteria e meteo sulla scrivania e nel Centro Notifiche, in tutte le misure.</p>
+    <div class="widgets reveal"><img id="widgets-img" src="site/img/widgets-dark.jpg" alt="I widget di MenuStats: memoria, disco, batteria e meteo in varie misure" width="1800" height="929" loading="lazy"></div>
+  </div>
+</section>
+
+<!-- INSTALLA -->
+<section class="sec" id="installa">
+  <div class="wrap install">
+    <div>
+      <p class="eyebrow reveal">Installazione</p>
+      <h2 class="h2 reveal">Pronto in un minuto.</h2>
+      <ol class="steps reveal">
+        <li id="step-1"><div><h3>Sposta MenuStats in Applicazioni</h3><p>Apri lo zip scaricato e trascina <b>MenuStats.app</b> nella cartella Applicazioni.</p></div></li>
+        <li id="step-2"><div><h3>Al primo avvio: clic destro ▸ Apri</h3><p>L'app non è notarizzata da Apple, quindi macOS chiede conferma una volta sola. Oppure, dal Terminale:</p>
+          <div class="code"><code id="xattr">xattr -dr com.apple.quarantine /Applications/MenuStats.app</code><button type="button" class="copy" data-copy="xattr">Copia</button></div></div></li>
+        <li id="step-3"><div><h3>Fatto, e si aggiorna da solo</h3><p>Quando esce una nuova versione compare un'icona nella barra dei menu: un clic e MenuStats si scarica, si verifica e si reinstalla.</p></div></li>
+      </ol>
+    </div>
+
+    <aside class="dl reveal" id="download" aria-label="Scarica MenuStats">
+      <img src="site/img/icon.png" width="96" height="96" alt="">
+      <h3 class="dl-title">MenuStats <span class="js-version">—</span></h3>
+      <dl>
+        <div><dt>Peso</dt><dd class="js-size">—</dd></div>
+        <div><dt>Uscita</dt><dd class="js-date">—</dd></div>
+        <div><dt>Requisiti</dt><dd>macOS 13+ · M1 o successivi</dd></div>
+      </dl>
+      <a class="btn btn-primary btn-lg btn-block js-download" href="https://github.com/thomas-addamo/MenuStats/releases/latest">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Scarica lo zip</a>
+      <p class="dl-note">SHA-256 e note complete nella <a class="js-release-page" href="https://github.com/thomas-addamo/MenuStats/releases/latest" rel="noopener">pagina della release</a>. Widget della scrivania da macOS 14.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- NOVITA -->
+<section class="sec sec-tight" id="novita">
+  <div class="wrap">
+    <p class="eyebrow reveal">Novità</p>
+    <h2 class="h2 reveal">Cosa c'è di nuovo <span class="js-version muted">—</span></h2>
+    <div class="notes reveal" id="notes"><p class="muted">Le note dell'ultima versione arrivano da GitHub…</p></div>
+    <p class="reveal"><a class="link" href="https://github.com/thomas-addamo/MenuStats/releases" rel="noopener">Tutte le versioni →</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="brand"><img src="site/img/favicon.png" width="24" height="24" alt=""><span>MenuStats</span></div>
+    <nav aria-label="Link">
+      <a href="https://github.com/thomas-addamo/MenuStats" rel="noopener">GitHub</a>
+      <a href="https://github.com/thomas-addamo/MenuStats/issues" rel="noopener">Segnala un problema</a>
+      <a href="https://github.com/thomas-addamo/MenuStats/releases" rel="noopener">Versioni</a>
+    </nav>
+    <a class="thoadd-firma thoadd-firma--sito" href="https://thoadd.com" target="_blank" rel="noopener" aria-label="Sito realizzato da thoadd">
+      <svg class="tf-simbolo" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true"><rect class="tf-mattone" width="64" height="64" rx="6"/><path class="tf-ta" transform="translate(6.1 58.3) scale(0.0407)" d="M268 13Q175 13 131.0 -36.5Q87 -86 87 -195V-402H12L15 -527H69Q101 -528 117.5 -537.0Q134 -546 138 -571L151 -645H242V-528H369V-397H242V-202Q242 -168 258.5 -152.0Q275 -136 309 -136Q328 -136 345.0 -140.0Q362 -144 373 -151V-2Q341 8 314.5 10.5Q288 13 268 13ZM522.0 14Q478.0 14 444.0 -3.5Q410.0 -21 391.0 -54.5Q372.0 -88 372.0 -136Q372.0 -181 389.5 -210.5Q407.0 -240 440.5 -257.5Q474.0 -275 521.0 -286.5Q568.0 -298 628.0 -307Q657.0 -312 676.5 -316.5Q696.0 -321 706.0 -331.0Q716.0 -341 716.0 -360Q716.0 -385 698.0 -403.0Q680.0 -421 640.0 -421Q612.0 -421 589.5 -411.0Q567.0 -401 551.0 -382.0Q535.0 -363 527.0 -336L385.0 -378Q398.0 -420 421.5 -451.0Q445.0 -482 478.0 -502.5Q511.0 -523 553.5 -532.5Q596.0 -542 644.0 -542Q724.0 -542 774.5 -516.5Q825.0 -491 849.5 -437.5Q874.0 -384 874.0 -300V-219Q874.0 -183 875.5 -146.5Q877.0 -110 879.5 -73.5Q882.0 -37 886.0 0H744.0Q740.0 -23 736.0 -55.5Q732.0 -88 730.0 -122H711.0Q697.0 -84 670.5 -52.5Q644.0 -21 606.5 -3.5Q569.0 14 522.0 14ZM595.0 -100Q613.0 -100 631.5 -106.5Q650.0 -113 667.0 -124.5Q684.0 -136 698.0 -153.0Q712.0 -170 719.0 -190L717.0 -269L739.0 -264Q720.0 -252 697.0 -245.0Q674.0 -238 650.5 -234.0Q627.0 -230 604.5 -225.5Q582.0 -221 564.5 -214.0Q547.0 -207 537.0 -195.0Q527.0 -183 527.0 -162Q527.0 -134 546.0 -117.0Q565.0 -100 595.0 -100Z"/></svg>
+      <span class="tf-testo">Fatto da</span>
+      <svg class="tf-nome" viewBox="0 -730 3454 760" height="14" width="63.6" aria-hidden="true"><path fill="currentColor" d="M268 13Q175 13 131.0 -36.5Q87 -86 87 -195V-402H12L15 -527H69Q101 -528 117.5 -537.0Q134 -546 138 -571L151 -645H242V-528H369V-397H242V-202Q242 -168 258.5 -152.0Q275 -136 309 -136Q328 -136 345.0 -140.0Q362 -144 373 -151V-2Q341 8 314.5 10.5Q288 13 268 13ZM413.0 0V-336V-720H574.0V-555Q574.0 -535 572.5 -513.5Q571.0 -492 567.5 -469.5Q564.0 -447 560.5 -424.0Q557.0 -401 552.0 -379H576.0Q590.0 -428 611.0 -464.5Q632.0 -501 666.0 -521.5Q700.0 -542 753.0 -542Q847.0 -542 893.5 -476.5Q940.0 -411 940.0 -275V0H778.0V-248Q778.0 -329 754.5 -369.5Q731.0 -410 683.0 -410Q646.0 -410 622.0 -387.0Q598.0 -364 586.0 -325.5Q574.0 -287 574.0 -240V0ZM1244.0 14Q1164.0 14 1102.5 -17.0Q1041.0 -48 1006.0 -110.0Q971.0 -172 971.0 -265Q971.0 -358 1006.0 -419.5Q1041.0 -481 1103.0 -511.5Q1165.0 -542 1245.0 -542Q1325.0 -542 1387.0 -511.0Q1449.0 -480 1484.0 -418.5Q1519.0 -357 1519.0 -264Q1519.0 -169 1483.0 -107.0Q1447.0 -45 1384.5 -15.5Q1322.0 14 1244.0 14ZM1249.0 -103Q1285.0 -103 1309.0 -119.5Q1333.0 -136 1345.0 -170.0Q1357.0 -204 1357.0 -254Q1357.0 -307 1344.0 -343.5Q1331.0 -380 1305.5 -399.5Q1280.0 -419 1240.0 -419Q1206.0 -419 1181.5 -402.5Q1157.0 -386 1145.0 -352.0Q1133.0 -318 1133.0 -267Q1133.0 -185 1163.5 -144.0Q1194.0 -103 1249.0 -103ZM1682.0 14Q1638.0 14 1604.0 -3.5Q1570.0 -21 1551.0 -54.5Q1532.0 -88 1532.0 -136Q1532.0 -181 1549.5 -210.5Q1567.0 -240 1600.5 -257.5Q1634.0 -275 1681.0 -286.5Q1728.0 -298 1788.0 -307Q1817.0 -312 1836.5 -316.5Q1856.0 -321 1866.0 -331.0Q1876.0 -341 1876.0 -360Q1876.0 -385 1858.0 -403.0Q1840.0 -421 1800.0 -421Q1772.0 -421 1749.5 -411.0Q1727.0 -401 1711.0 -382.0Q1695.0 -363 1687.0 -336L1545.0 -378Q1558.0 -420 1581.5 -451.0Q1605.0 -482 1638.0 -502.5Q1671.0 -523 1713.5 -532.5Q1756.0 -542 1804.0 -542Q1884.0 -542 1934.5 -516.5Q1985.0 -491 2009.5 -437.5Q2034.0 -384 2034.0 -300V-219Q2034.0 -183 2035.5 -146.5Q2037.0 -110 2039.5 -73.5Q2042.0 -37 2046.0 0H1904.0Q1900.0 -23 1896.0 -55.5Q1892.0 -88 1890.0 -122H1871.0Q1857.0 -84 1830.5 -52.5Q1804.0 -21 1766.5 -3.5Q1729.0 14 1682.0 14ZM1755.0 -100Q1773.0 -100 1791.5 -106.5Q1810.0 -113 1827.0 -124.5Q1844.0 -136 1858.0 -153.0Q1872.0 -170 1879.0 -190L1877.0 -269L1899.0 -264Q1880.0 -252 1857.0 -245.0Q1834.0 -238 1810.5 -234.0Q1787.0 -230 1764.5 -225.5Q1742.0 -221 1724.5 -214.0Q1707.0 -207 1697.0 -195.0Q1687.0 -183 1687.0 -162Q1687.0 -134 1706.0 -117.0Q1725.0 -100 1755.0 -100ZM2291.0 14Q2225.0 14 2175.5 -19.5Q2126.0 -53 2098.0 -115.5Q2070.0 -178 2070.0 -265Q2070.0 -345 2094.0 -407.0Q2118.0 -469 2165.5 -504.5Q2213.0 -540 2283.0 -540Q2333.0 -540 2367.5 -522.0Q2402.0 -504 2425.0 -468.0Q2448.0 -432 2462.0 -377H2487.0Q2480.0 -411 2474.0 -441.5Q2468.0 -472 2464.5 -498.5Q2461.0 -525 2461.0 -545V-720H2623.0V-258V0H2491.0L2489.0 -156H2467.0Q2456.0 -96 2432.5 -58.5Q2409.0 -21 2373.5 -3.5Q2338.0 14 2291.0 14ZM2349.0 -116Q2380.0 -116 2401.5 -129.5Q2423.0 -143 2436.0 -164.0Q2449.0 -185 2455.0 -209.0Q2461.0 -233 2461.0 -254V-275Q2461.0 -294 2456.0 -313.0Q2451.0 -332 2441.5 -350.0Q2432.0 -368 2418.0 -382.0Q2404.0 -396 2385.5 -404.0Q2367.0 -412 2345.0 -412Q2312.0 -412 2288.5 -394.0Q2265.0 -376 2252.5 -343.0Q2240.0 -310 2240.0 -265Q2240.0 -220 2253.0 -186.5Q2266.0 -153 2291.0 -134.5Q2316.0 -116 2349.0 -116ZM2885.0 14Q2819.0 14 2769.5 -19.5Q2720.0 -53 2692.0 -115.5Q2664.0 -178 2664.0 -265Q2664.0 -345 2688.0 -407.0Q2712.0 -469 2759.5 -504.5Q2807.0 -540 2877.0 -540Q2927.0 -540 2961.5 -522.0Q2996.0 -504 3019.0 -468.0Q3042.0 -432 3056.0 -377H3081.0Q3074.0 -411 3068.0 -441.5Q3062.0 -472 3058.5 -498.5Q3055.0 -525 3055.0 -545V-720H3217.0V-258V0H3085.0L3083.0 -156H3061.0Q3050.0 -96 3026.5 -58.5Q3003.0 -21 2967.5 -3.5Q2932.0 14 2885.0 14ZM2943.0 -116Q2974.0 -116 2995.5 -129.5Q3017.0 -143 3030.0 -164.0Q3043.0 -185 3049.0 -209.0Q3055.0 -233 3055.0 -254V-275Q3055.0 -294 3050.0 -313.0Q3045.0 -332 3035.5 -350.0Q3026.0 -368 3012.0 -382.0Q2998.0 -396 2979.5 -404.0Q2961.0 -412 2939.0 -412Q2906.0 -412 2882.5 -394.0Q2859.0 -376 2846.5 -343.0Q2834.0 -310 2834.0 -265Q2834.0 -220 2847.0 -186.5Q2860.0 -153 2885.0 -134.5Q2910.0 -116 2943.0 -116Z"/><path class="tf-punto" transform="translate(3224 0)" d="M125 13Q73 13 47.5 -9.0Q22 -31 22 -77Q22 -124 47.5 -146.0Q73 -168 125 -168Q178 -168 204.0 -146.0Q230 -124 230 -77Q230 13 125 13Z"/></svg>
+    </a>
+    <p class="muted small">Non affiliato ad Apple. Mac e macOS sono marchi di Apple Inc.</p>
+  </div>
+</footer>
+
+<script src="site/app.js" defer></script>
+</body>
+</html>
